@@ -14,7 +14,10 @@ export function GameCanvas() {
   const lastTimeRef = useRef<number>(0)
   const mousePositionRef = useRef<Vector2>({ x: 0, y: 0 })
 
-  const { setStatus, setPlayerScore, setLeaderboard, controlScheme, gameOverSound } = useGameStore()
+  const { setStatus, setPlayerScore, setLeaderboard, controlScheme, gameOverSound, backgroundPreset, playerSkin } = useGameStore()
+
+  // Detect touch device
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0
 
   // Initialize game
   useEffect(() => {
@@ -25,8 +28,10 @@ export function GameCanvas() {
     AudioManager.init()
     AudioManager.setGameOverSound(gameOverSound)
 
-    // Create renderer
+    // Create renderer with saved preferences
     const renderer = new Renderer(canvas)
+    renderer.setBackgroundPreset(backgroundPreset)
+    renderer.setPlayerSkin(playerSkin)
     rendererRef.current = renderer
 
     // Handle resize
@@ -73,8 +78,8 @@ export function GameCanvas() {
       lastTimeRef.current = currentTime
 
       if (engine.isGameRunning()) {
-        // Update player input
-        if (controlScheme === 'mouse') {
+        // Update player input (mouse or touch - both use mousePositionRef)
+        if (controlScheme === 'mouse' || isTouchDevice) {
           const camera = renderer.getCamera()
           const worldPos = camera.screenToWorld(mousePositionRef.current)
           engine.setPlayerTarget(worldPos)
@@ -103,11 +108,47 @@ export function GameCanvas() {
       window.removeEventListener('resize', handleResize)
       AudioManager.stopMusic()
     }
-  }, [setStatus, setPlayerScore, setLeaderboard])
+  }, [setStatus, setPlayerScore, setLeaderboard, isTouchDevice])
 
   // Mouse input handler
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     mousePositionRef.current = { x: e.clientX, y: e.clientY }
+  }, [])
+
+  // Touch input handlers - use native events to prevent fullscreen exit on iOS
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const touch = e.touches[0]
+      mousePositionRef.current = { x: touch.clientX, y: touch.clientY }
+    }
+
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const touch = e.touches[0]
+      mousePositionRef.current = { x: touch.clientX, y: touch.clientY }
+    }
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+
+    // Use passive: false to allow preventDefault() - critical for iOS fullscreen
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
+    canvas.addEventListener('touchend', handleTouchEnd, { passive: false })
+
+    return () => {
+      canvas.removeEventListener('touchstart', handleTouchStart)
+      canvas.removeEventListener('touchmove', handleTouchMove)
+      canvas.removeEventListener('touchend', handleTouchEnd)
+    }
   }, [])
 
   // Keyboard input handler
@@ -163,6 +204,22 @@ export function GameCanvas() {
   useEffect(() => {
     AudioManager.setGameOverSound(gameOverSound)
   }, [gameOverSound])
+
+  // Sync background preset with Renderer
+  useEffect(() => {
+    const renderer = rendererRef.current
+    if (renderer) {
+      renderer.setBackgroundPreset(backgroundPreset)
+    }
+  }, [backgroundPreset])
+
+  // Sync player skin with Renderer
+  useEffect(() => {
+    const renderer = rendererRef.current
+    if (renderer) {
+      renderer.setPlayerSkin(playerSkin)
+    }
+  }, [playerSkin])
 
   // Expose restart function
   useEffect(() => {

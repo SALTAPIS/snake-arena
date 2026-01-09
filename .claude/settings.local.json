@@ -7,7 +7,10 @@
       "Bash(npm install:*)",
       "Bash(npm run build:*)",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nInitial commit: Snake Arena game\n\nA Snake.io-style browser game built with React, TypeScript, and Canvas API.\n\nFeatures:\n- Player snake with unique cyan color\n- 10-20 AI opponents with different behaviors\n- Food and power pellet collectibles\n- Leaderboard and minimap\n- Configurable game over sounds \\(6 variants\\)\n- Mouse and keyboard controls\n- Persistent settings via localStorage\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git remote add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }

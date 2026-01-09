@@ -1,4 +1,4 @@
-import type { Collectible, Particle, Bounds } from '../types'
+import type { Collectible, Particle, Bounds, BackgroundPreset, PlayerSkin } from '../types'
 import { Snake } from '../game/entities'
 import { Camera } from './Camera'
 import { pointInBounds } from '../utils/math'
@@ -7,10 +7,9 @@ import {
   ARENA_HEIGHT,
   GRID_SIZE,
   BOUNDARY_WARNING_ZONE,
-  BACKGROUND_COLOR,
-  GRID_COLOR,
-  BOUNDARY_COLOR,
   POWER_PELLET_COLOR,
+  BACKGROUND_PRESETS,
+  PLAYER_SKINS,
 } from '../constants'
 
 export class Renderer {
@@ -18,11 +17,29 @@ export class Renderer {
   private ctx: CanvasRenderingContext2D
   private camera: Camera
   private time: number = 0
+  private backgroundPreset: BackgroundPreset = BACKGROUND_PRESETS.dark
+  private playerSkin: PlayerSkin = PLAYER_SKINS.classic
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
     this.ctx = canvas.getContext('2d')!
     this.camera = new Camera()
+  }
+
+  setBackgroundPreset(presetId: string): void {
+    this.backgroundPreset = BACKGROUND_PRESETS[presetId] || BACKGROUND_PRESETS.dark
+  }
+
+  setPlayerSkin(skinId: string): void {
+    this.playerSkin = PLAYER_SKINS[skinId] || PLAYER_SKINS.classic
+  }
+
+  getBackgroundPreset(): BackgroundPreset {
+    return this.backgroundPreset
+  }
+
+  getPlayerSkin(): PlayerSkin {
+    return this.playerSkin
   }
 
   resize(width: number, height: number): void {
@@ -50,8 +67,8 @@ export class Renderer {
       this.camera.adjustZoom(playerSnake.length)
     }
 
-    // Clear canvas
-    this.ctx.fillStyle = BACKGROUND_COLOR
+    // Clear canvas with preset background color
+    this.ctx.fillStyle = this.backgroundPreset.bgColor
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
 
     // Apply camera transform
@@ -71,15 +88,35 @@ export class Renderer {
   }
 
   private renderBackground(visibleBounds: Bounds): void {
-    this.ctx.strokeStyle = GRID_COLOR
-    this.ctx.lineWidth = 1
+    const pattern = this.backgroundPreset.pattern
+    const gridColor = this.backgroundPreset.gridColor
 
-    // Calculate grid lines within visible bounds
+    if (pattern === 'none') return
+
     const startX = Math.floor(visibleBounds.minX / GRID_SIZE) * GRID_SIZE
     const endX = Math.ceil(visibleBounds.maxX / GRID_SIZE) * GRID_SIZE
     const startY = Math.floor(visibleBounds.minY / GRID_SIZE) * GRID_SIZE
     const endY = Math.ceil(visibleBounds.maxY / GRID_SIZE) * GRID_SIZE
 
+    switch (pattern) {
+      case 'grid':
+        this.renderGridPattern(gridColor, startX, endX, startY, endY)
+        break
+      case 'dots':
+        this.renderDotsPattern(gridColor, startX, endX, startY, endY)
+        break
+      case 'lines':
+        this.renderLinesPattern(gridColor, startX, endX, startY, endY)
+        break
+      case 'waves':
+        this.renderWavesPattern(gridColor, startX, endX, startY, endY)
+        break
+    }
+  }
+
+  private renderGridPattern(color: string, startX: number, endX: number, startY: number, endY: number): void {
+    this.ctx.strokeStyle = color
+    this.ctx.lineWidth = 1
     this.ctx.beginPath()
 
     // Vertical lines
@@ -101,11 +138,76 @@ export class Renderer {
     this.ctx.stroke()
   }
 
+  private renderDotsPattern(color: string, startX: number, endX: number, startY: number, endY: number): void {
+    this.ctx.fillStyle = color
+    const dotRadius = 2
+
+    for (let x = startX; x <= endX; x += GRID_SIZE) {
+      for (let y = startY; y <= endY; y += GRID_SIZE) {
+        if (x >= 0 && x <= ARENA_WIDTH && y >= 0 && y <= ARENA_HEIGHT) {
+          this.ctx.beginPath()
+          this.ctx.arc(x, y, dotRadius, 0, Math.PI * 2)
+          this.ctx.fill()
+        }
+      }
+    }
+  }
+
+  private renderLinesPattern(color: string, startX: number, endX: number, startY: number, endY: number): void {
+    this.ctx.strokeStyle = color
+    this.ctx.lineWidth = 1
+    this.ctx.beginPath()
+
+    // Only vertical lines for matrix-style effect
+    for (let x = startX; x <= endX; x += GRID_SIZE) {
+      if (x >= 0 && x <= ARENA_WIDTH) {
+        this.ctx.moveTo(x, Math.max(0, startY))
+        this.ctx.lineTo(x, Math.min(ARENA_HEIGHT, endY))
+      }
+    }
+
+    this.ctx.stroke()
+  }
+
+  private renderWavesPattern(color: string, startX: number, endX: number, startY: number, endY: number): void {
+    this.ctx.strokeStyle = color
+    this.ctx.lineWidth = 1
+
+    const waveHeight = 10
+    const waveLength = GRID_SIZE
+
+    // Horizontal wave lines
+    for (let y = startY; y <= endY; y += GRID_SIZE) {
+      if (y >= 0 && y <= ARENA_HEIGHT) {
+        this.ctx.beginPath()
+        for (let x = Math.max(0, startX); x <= Math.min(ARENA_WIDTH, endX); x += 5) {
+          const waveY = y + Math.sin((x + this.time * 20) / waveLength * Math.PI * 2) * waveHeight
+          if (x === Math.max(0, startX)) {
+            this.ctx.moveTo(x, waveY)
+          } else {
+            this.ctx.lineTo(x, waveY)
+          }
+        }
+        this.ctx.stroke()
+      }
+    }
+  }
+
+  private hexToRgb(hex: string): { r: number; g: number; b: number } {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+    return result
+      ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
+      : { r: 255, g: 71, b: 87 }
+  }
+
   private renderBoundary(): void {
+    const boundaryColor = this.backgroundPreset.boundaryColor
+    const rgb = this.hexToRgb(boundaryColor)
+
     // Warning zone gradient
     const gradient = this.ctx.createLinearGradient(0, 0, BOUNDARY_WARNING_ZONE, 0)
-    gradient.addColorStop(0, 'rgba(255, 71, 87, 0.3)')
-    gradient.addColorStop(1, 'rgba(255, 71, 87, 0)')
+    gradient.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`)
+    gradient.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`)
 
     // Left boundary
     this.ctx.fillStyle = gradient
@@ -120,8 +222,8 @@ export class Renderer {
 
     // Top boundary
     const gradientV = this.ctx.createLinearGradient(0, 0, 0, BOUNDARY_WARNING_ZONE)
-    gradientV.addColorStop(0, 'rgba(255, 71, 87, 0.3)')
-    gradientV.addColorStop(1, 'rgba(255, 71, 87, 0)')
+    gradientV.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`)
+    gradientV.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`)
     this.ctx.fillStyle = gradientV
     this.ctx.fillRect(0, 0, ARENA_WIDTH, BOUNDARY_WARNING_ZONE)
 
@@ -133,7 +235,7 @@ export class Renderer {
     this.ctx.restore()
 
     // Border line
-    this.ctx.strokeStyle = BOUNDARY_COLOR
+    this.ctx.strokeStyle = boundaryColor
     this.ctx.lineWidth = 3
     this.ctx.strokeRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT)
   }
@@ -225,26 +327,68 @@ export class Renderer {
     const head = snake.getHead()
     if (!this.camera.isVisible(head, 100)) return
 
+    // Get pattern for player snake
+    const pattern = snake.isPlayer ? this.playerSkin.pattern : 'stripes'
+    const colors = snake.isPlayer ? this.playerSkin.colors : snake.color
+
     // Draw body segments from tail to head
     for (let i = segments.length - 1; i >= 1; i--) {
       const segment = segments[i]
       if (!pointInBounds(segment.position, visibleBounds)) continue
 
-      const isEven = i % 2 === 0
-      this.ctx.fillStyle = isEven ? snake.color.primary : snake.color.secondary
+      // Calculate fill color based on pattern
+      let fillColor: string
+      const progress = i / segments.length // 0 = head, 1 = tail
 
+      switch (pattern) {
+        case 'stripes':
+          fillColor = i % 2 === 0 ? colors.primary : colors.secondary
+          break
+        case 'gradient':
+          fillColor = this.interpolateColor(colors.primary, colors.secondary, progress)
+          break
+        case 'dots':
+          fillColor = colors.primary
+          break
+        case 'solid':
+          fillColor = colors.primary
+          break
+        default:
+          fillColor = colors.primary
+      }
+
+      this.ctx.fillStyle = fillColor
       this.ctx.beginPath()
       this.ctx.arc(segment.position.x, segment.position.y, segment.radius, 0, Math.PI * 2)
       this.ctx.fill()
 
       // Subtle shadow/outline
-      this.ctx.strokeStyle = snake.color.shadow
+      this.ctx.strokeStyle = colors.shadow
       this.ctx.lineWidth = 1.5
       this.ctx.stroke()
+
+      // Add dots pattern overlay
+      if (pattern === 'dots' && i % 3 === 0) {
+        this.ctx.fillStyle = colors.secondary
+        this.ctx.beginPath()
+        this.ctx.arc(segment.position.x, segment.position.y, segment.radius * 0.4, 0, Math.PI * 2)
+        this.ctx.fill()
+      }
     }
 
     // Draw head
     this.renderSnakeHead(snake)
+  }
+
+  private interpolateColor(color1: string, color2: string, factor: number): string {
+    const rgb1 = this.hexToRgb(color1)
+    const rgb2 = this.hexToRgb(color2)
+
+    const r = Math.round(rgb1.r + (rgb2.r - rgb1.r) * factor)
+    const g = Math.round(rgb1.g + (rgb2.g - rgb1.g) * factor)
+    const b = Math.round(rgb1.b + (rgb2.b - rgb1.b) * factor)
+
+    return `rgb(${r}, ${g}, ${b})`
   }
 
   private renderSnakeHead(snake: Snake): void {
@@ -253,13 +397,16 @@ export class Renderer {
     const dir = snake.direction
     const angle = Math.atan2(dir.y, dir.x)
 
+    // Use skin colors for player
+    const colors = snake.isPlayer ? this.playerSkin.colors : snake.color
+
     // Head circle
-    this.ctx.fillStyle = snake.color.primary
+    this.ctx.fillStyle = colors.primary
     this.ctx.beginPath()
     this.ctx.arc(head.x, head.y, radius, 0, Math.PI * 2)
     this.ctx.fill()
 
-    this.ctx.strokeStyle = snake.color.shadow
+    this.ctx.strokeStyle = colors.shadow
     this.ctx.lineWidth = 2
     this.ctx.stroke()
 

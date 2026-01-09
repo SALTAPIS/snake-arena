@@ -455,6 +455,18 @@ class AudioManagerClass {
   unmute(): void {
     Howler.mute(false)
   }
+
+  // Unlock audio context for iOS - must be called from user interaction
+  unlock(): void {
+    // Howler automatically handles this, but we ensure init is called
+    if (!this.initialized) {
+      this.init()
+    }
+    // Force Howler to unlock the audio context
+    if (Howler.ctx && Howler.ctx.state === 'suspended') {
+      Howler.ctx.resume()
+    }
+  }
 }
 
 export const AudioManager = new AudioManagerClass()

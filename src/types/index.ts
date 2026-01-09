@@ -101,3 +101,27 @@ export interface Bounds {
   maxX: number
   maxY: number
 }
+
+// Background pattern types
+export type BackgroundPattern = 'grid' | 'dots' | 'lines' | 'waves' | 'none'
+
+// Background preset
+export interface BackgroundPreset {
+  id: string
+  name: string
+  bgColor: string
+  gridColor: string
+  boundaryColor: string
+  pattern: BackgroundPattern
+}
+
+// Skin pattern types
+export type SkinPattern = 'stripes' | 'gradient' | 'dots' | 'solid'
+
+// Player skin
+export interface PlayerSkin {
+  id: string
+  name: string
+  colors: SnakeColor
+  pattern: SkinPattern
+}

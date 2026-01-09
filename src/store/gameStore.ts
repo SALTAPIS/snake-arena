@@ -20,6 +20,8 @@ interface GameState {
   sfxVolume: number
   showMinimap: boolean
   gameOverSound: GameOverSoundType
+  backgroundPreset: string
+  playerSkin: string
 
   // Actions
   setStatus: (status: GameStatus) => void
@@ -31,6 +33,8 @@ interface GameState {
   setSfxVolume: (volume: number) => void
   toggleMinimap: () => void
   setGameOverSound: (sound: GameOverSoundType) => void
+  setBackgroundPreset: (preset: string) => void
+  setPlayerSkin: (skin: string) => void
   resetGame: () => void
 }
 
@@ -47,6 +51,8 @@ export const useGameStore = create<GameState>()(
       sfxVolume: 0.7,
       showMinimap: true,
       gameOverSound: 'descending',
+      backgroundPreset: 'dark',
+      playerSkin: 'classic',
 
       // Actions
       setStatus: (status) => set({ status }),
@@ -67,6 +73,10 @@ export const useGameStore = create<GameState>()(
 
       setGameOverSound: (sound) => set({ gameOverSound: sound }),
 
+      setBackgroundPreset: (preset) => set({ backgroundPreset: preset }),
+
+      setPlayerSkin: (skin) => set({ playerSkin: skin }),
+
       resetGame: () => set({
         status: 'menu',
         playerScore: 3,
@@ -83,6 +93,8 @@ export const useGameStore = create<GameState>()(
         sfxVolume: state.sfxVolume,
         showMinimap: state.showMinimap,
         gameOverSound: state.gameOverSound,
+        backgroundPreset: state.backgroundPreset,
+        playerSkin: state.playerSkin,
       }),
     }
   )

@@ -1,4 +1,4 @@
-import type { SnakeColor, Bounds } from '../types'
+import type { SnakeColor, Bounds, BackgroundPreset, PlayerSkin } from '../types'
 
 // Arena
 export const ARENA_WIDTH = 2000
@@ -82,10 +82,114 @@ export const FOOD_COLORS = [
 
 export const POWER_PELLET_COLOR = '#ffd700'
 
-// Background
+// Background (legacy - used as fallback)
 export const BACKGROUND_COLOR = '#1a1a2e'
 export const GRID_COLOR = '#2a2a4e'
 export const BOUNDARY_COLOR = '#ff4757'
+
+// Background Presets
+export const BACKGROUND_PRESETS: Record<string, BackgroundPreset> = {
+  dark: {
+    id: 'dark',
+    name: 'Dunkel',
+    bgColor: '#1a1a2e',
+    gridColor: '#2a2a4e',
+    boundaryColor: '#ff4757',
+    pattern: 'grid',
+  },
+  neon: {
+    id: 'neon',
+    name: 'Neon',
+    bgColor: '#0a0a15',
+    gridColor: '#00ffff',
+    boundaryColor: '#ff00ff',
+    pattern: 'dots',
+  },
+  retro: {
+    id: 'retro',
+    name: 'Retro',
+    bgColor: '#2d1b4e',
+    gridColor: '#4a2c7a',
+    boundaryColor: '#ffd700',
+    pattern: 'grid',
+  },
+  ocean: {
+    id: 'ocean',
+    name: 'Ozean',
+    bgColor: '#0c1929',
+    gridColor: '#1a3a5c',
+    boundaryColor: '#00d4aa',
+    pattern: 'waves',
+  },
+  minimal: {
+    id: 'minimal',
+    name: 'Minimal',
+    bgColor: '#1a1a1a',
+    gridColor: '#333333',
+    boundaryColor: '#ffffff',
+    pattern: 'none',
+  },
+  matrix: {
+    id: 'matrix',
+    name: 'Matrix',
+    bgColor: '#000800',
+    gridColor: '#003300',
+    boundaryColor: '#00ff00',
+    pattern: 'lines',
+  },
+}
+
+// Player Skins
+export const PLAYER_SKINS: Record<string, PlayerSkin> = {
+  classic: {
+    id: 'classic',
+    name: 'Klassisch',
+    colors: { primary: '#00ffff', secondary: '#00d4d4', shadow: '#008b8b', eye: '#000' },
+    pattern: 'stripes',
+  },
+  gold: {
+    id: 'gold',
+    name: 'Gold',
+    colors: { primary: '#ffd700', secondary: '#ffaa00', shadow: '#b8860b', eye: '#000' },
+    pattern: 'stripes',
+  },
+  neonPink: {
+    id: 'neonPink',
+    name: 'Neon Pink',
+    colors: { primary: '#ff1493', secondary: '#ff69b4', shadow: '#c71585', eye: '#000' },
+    pattern: 'gradient',
+  },
+  emerald: {
+    id: 'emerald',
+    name: 'Smaragd',
+    colors: { primary: '#50c878', secondary: '#2e8b57', shadow: '#1a5235', eye: '#000' },
+    pattern: 'stripes',
+  },
+  fire: {
+    id: 'fire',
+    name: 'Feuer',
+    colors: { primary: '#ff4500', secondary: '#ff6347', shadow: '#cc3700', eye: '#000' },
+    pattern: 'gradient',
+  },
+  ice: {
+    id: 'ice',
+    name: 'Eis',
+    colors: { primary: '#87ceeb', secondary: '#add8e6', shadow: '#4682b4', eye: '#000' },
+    pattern: 'dots',
+  },
+  galaxy: {
+    id: 'galaxy',
+    name: 'Galaxie',
+    colors: { primary: '#9400d3', secondary: '#4b0082', shadow: '#2e0854', eye: '#fff' },
+    pattern: 'gradient',
+  },
+  zebra: {
+    id: 'zebra',
+    name: 'Zebra',
+    colors: { primary: '#ffffff', secondary: '#000000', shadow: '#333333', eye: '#ff0000' },
+    pattern: 'stripes',
+  },
+}
 
 // UI Update rate
 export const UI_UPDATE_RATE = 100 // ms
