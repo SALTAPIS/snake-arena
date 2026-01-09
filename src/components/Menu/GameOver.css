@@ -1,0 +1,120 @@
+.game-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.game-over-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 48px;
+  background: rgba(26, 26, 46, 0.9);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 71, 87, 0.3);
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.game-over-title {
+  font-size: 48px;
+  font-weight: 800;
+  margin: 0;
+  color: #ff4757;
+  text-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
+}
+
+.final-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.final-score .score-label {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.final-score .score-value {
+  font-size: 64px;
+  font-weight: 700;
+  color: #4ade80;
+  line-height: 1;
+}
+
+.final-rank {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.game-over-buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.restart-button,
+.menu-button {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.restart-button {
+  color: #fff;
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+}
+
+.restart-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 30px rgba(74, 222, 128, 0.4);
+}
+
+.menu-button {
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.menu-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.05);
+}
+
+.game-over-tip {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
