@@ -71,3 +71,10 @@
   min-width: 30px;
   text-align: right;
 }
+
+/* Hide on mobile */
+@media (max-width: 768px) {
+  .leaderboard {
+    display: none;
+  }
+}

@@ -25,3 +25,10 @@
     r: 10;
   }
 }
+
+/* Hide on mobile */
+@media (max-width: 768px) {
+  .minimap {
+    display: none;
+  }
+}
