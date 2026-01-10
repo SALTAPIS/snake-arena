@@ -200,6 +200,22 @@ export function GameCanvas() {
     }
   }, [setStatus, setPlayerScore])
 
+  // Pause game
+  const pauseGame = useCallback(() => {
+    const engine = engineRef.current
+    if (engine) {
+      engine.pause()
+    }
+  }, [])
+
+  // Resume game
+  const resumeGame = useCallback(() => {
+    const engine = engineRef.current
+    if (engine) {
+      engine.resume()
+    }
+  }, [])
+
   // Sync game over sound setting with AudioManager
   useEffect(() => {
     AudioManager.setGameOverSound(gameOverSound)
@@ -221,13 +237,18 @@ export function GameCanvas() {
     }
   }, [playerSkin])
 
-  // Expose restart function
+  // Expose game control functions
   useEffect(() => {
-    (window as any).restartGame = restartGame
+    const win = window as any
+    win.restartGame = restartGame
+    win.pauseGame = pauseGame
+    win.resumeGame = resumeGame
     return () => {
-      delete (window as any).restartGame
+      delete win.restartGame
+      delete win.pauseGame
+      delete win.resumeGame
     }
-  }, [restartGame])
+  }, [restartGame, pauseGame, resumeGame])
 
   return (
     <canvas

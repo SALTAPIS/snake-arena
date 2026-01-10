@@ -1,0 +1,51 @@
+.game-controls {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  gap: 8px;
+  z-index: 50;
+}
+
+.control-button {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s;
+}
+
+.control-button:hover {
+  background: rgba(0, 0, 0, 0.7);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.control-button:active {
+  transform: scale(0.95);
+}
+
+/* Mobile: larger touch targets */
+@media (max-width: 768px) {
+  .game-controls {
+    top: 16px;
+    left: 16px;
+  }
+
+  .control-button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .control-button svg {
+    width: 28px;
+    height: 28px;
+  }
+}

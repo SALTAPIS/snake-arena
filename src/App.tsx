@@ -1,5 +1,6 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useGameStore } from './store'
+import { AudioManager } from './audio'
 import {
   GameCanvas,
   Leaderboard,
@@ -7,6 +8,8 @@ import {
   ScoreDisplay,
   MainMenu,
   GameOver,
+  PauseMenu,
+  GameControls,
 } from './components'
 import './App.css'
 
@@ -26,9 +29,42 @@ function App() {
   }, [])
 
   const handleMenu = useCallback(() => {
+    AudioManager.stopMusic()
     resetGame()
     setStatus('menu')
   }, [resetGame, setStatus])
+
+  const handlePause = useCallback(() => {
+    if ((window as any).pauseGame) {
+      (window as any).pauseGame()
+    }
+    AudioManager.stopMusic()
+    setStatus('paused')
+  }, [setStatus])
+
+  const handleResume = useCallback(() => {
+    if ((window as any).resumeGame) {
+      (window as any).resumeGame()
+    }
+    AudioManager.startMusic()
+    setStatus('playing')
+  }, [setStatus])
+
+  // ESC key to pause/resume
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (status === 'playing') {
+          handlePause()
+        } else if (status === 'paused') {
+          handleResume()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [status, handlePause, handleResume])
 
   return (
     <div className="app">
@@ -36,7 +72,7 @@ function App() {
         <MainMenu onPlay={handlePlay} />
       )}
 
-      {(status === 'playing' || status === 'gameOver') && (
+      {(status === 'playing' || status === 'paused' || status === 'gameOver') && (
         <>
           <GameCanvas />
           <div className="hud">
@@ -44,7 +80,14 @@ function App() {
             <Leaderboard />
             <Minimap />
           </div>
+          {status === 'playing' && (
+            <GameControls onPause={handlePause} />
+          )}
         </>
+      )}
+
+      {status === 'paused' && (
+        <PauseMenu onResume={handleResume} onExit={handleMenu} />
       )}
 
       {status === 'gameOver' && (
