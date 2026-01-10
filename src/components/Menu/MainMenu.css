@@ -5,6 +5,9 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 0;
 }
 
 .menu-content {
@@ -19,6 +22,20 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   max-width: 400px;
   width: 90%;
+  margin: auto;
+}
+
+/* Mobile: allow scrolling and start at top */
+@media (max-height: 700px) {
+  .main-menu {
+    align-items: flex-start;
+  }
+
+  .menu-content {
+    margin: 20px auto;
+    padding: 32px 24px;
+    gap: 16px;
+  }
 }
 
 .game-title {
