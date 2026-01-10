@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { useGameStore } from '../../store'
 import { addHighScore, getHighScores } from '../../lib/db'
 import './GameOver.css'
@@ -10,12 +10,13 @@ interface GameOverProps {
 
 export function GameOver({ onRestart, onMenu }: GameOverProps) {
   const { playerScore, playerName, highScores, setHighScores } = useGameStore()
-  const [scoreSaved, setScoreSaved] = useState(false)
   const [isNewHighScore, setIsNewHighScore] = useState(false)
+  const savingRef = useRef(false)
 
-  // Save score to DB on mount
+  // Save score to DB on mount (only once)
   useEffect(() => {
-    if (scoreSaved || !playerName.trim()) return
+    if (savingRef.current || !playerName.trim()) return
+    savingRef.current = true
 
     const saveScore = async () => {
       // Check if this is a new high score (top 10)
@@ -31,11 +32,10 @@ export function GameOver({ onRestart, onMenu }: GameOverProps) {
       // Reload high scores
       const newScores = await getHighScores(10)
       setHighScores(newScores)
-      setScoreSaved(true)
     }
 
     saveScore()
-  }, [playerScore, playerName, highScores, setHighScores, scoreSaved])
+  }, [])
 
   // Calculate player rank among high scores
   const playerRank = useMemo(() => {
@@ -50,7 +50,15 @@ export function GameOver({ onRestart, onMenu }: GameOverProps) {
         <h1 className="game-over-title">Game Over</h1>
 
         {isNewHighScore && (
-          <div className="new-high-score">New High Score!</div>
+          <div className="top-10-celebration">
+            <div className="celebration-stars">
+              <span className="star">&#9733;</span>
+              <span className="star">&#9733;</span>
+              <span className="star">&#9733;</span>
+            </div>
+            <div className="new-high-score">TOP 10!</div>
+            <div className="celebration-text">You made it to the leaderboard!</div>
+          </div>
         )}
 
         <div className="final-score">

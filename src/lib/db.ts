@@ -13,13 +13,17 @@ export async function getHighScores(limit = 10): Promise<HighScoreEntry[]> {
   }
 
   try {
+    // Get only the best score per player
     const result = await sql`
-      SELECT id, player_name, score, created_at
+      SELECT DISTINCT ON (player_name) id, player_name, score, created_at
       FROM high_scores
-      ORDER BY score DESC
-      LIMIT ${limit}
+      ORDER BY player_name, score DESC
     `
-    return result as HighScoreEntry[]
+    // Sort by score and limit
+    const sorted = (result as HighScoreEntry[])
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+    return sorted
   } catch (error) {
     console.error('Failed to fetch high scores:', error)
     return []

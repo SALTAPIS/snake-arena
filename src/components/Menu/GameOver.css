@@ -49,25 +49,98 @@
   text-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
 }
 
-.new-high-score {
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffd700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  animation: pulse 1s ease-in-out infinite;
-  text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+.top-10-celebration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 32px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.1));
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  border-radius: 16px;
+  animation: celebrationEntry 0.6s ease-out;
 }
 
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
+@keyframes celebrationEntry {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(-20px);
   }
   50% {
-    transform: scale(1.05);
-    opacity: 0.8;
+    transform: scale(1.1) translateY(0);
   }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.celebration-stars {
+  display: flex;
+  gap: 12px;
+}
+
+.celebration-stars .star {
+  font-size: 28px;
+  color: #ffd700;
+  animation: starBounce 0.8s ease-in-out infinite;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+}
+
+.celebration-stars .star:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.celebration-stars .star:nth-child(2) {
+  animation-delay: 0.15s;
+  font-size: 36px;
+}
+
+.celebration-stars .star:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes starBounce {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(10deg);
+  }
+}
+
+.new-high-score {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  animation: glowPulse 1.5s ease-in-out infinite;
+  text-shadow:
+    0 0 10px rgba(255, 215, 0, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.6),
+    0 0 30px rgba(255, 215, 0, 0.4);
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    text-shadow:
+      0 0 10px rgba(255, 215, 0, 0.8),
+      0 0 20px rgba(255, 215, 0, 0.6),
+      0 0 30px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    text-shadow:
+      0 0 20px rgba(255, 215, 0, 1),
+      0 0 40px rgba(255, 215, 0, 0.8),
+      0 0 60px rgba(255, 215, 0, 0.6);
+  }
+}
+
+.celebration-text {
+  font-size: 14px;
+  color: rgba(255, 215, 0, 0.8);
+  letter-spacing: 1px;
 }
 
 .final-score {
