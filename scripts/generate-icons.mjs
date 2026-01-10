@@ -27,8 +27,8 @@ async function generateIcons() {
     console.log(`✓ icon-maskable-${size}.png`)
   }
 
-  // Apple touch icon (180x180)
-  await sharp(join(publicDir, 'icon.svg'))
+  // Apple touch icon (180x180) - use icon without border radius
+  await sharp(join(publicDir, 'icon-apple.svg'))
     .resize(180, 180)
     .png()
     .toFile(join(publicDir, 'apple-touch-icon.png'))

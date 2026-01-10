@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="50%" style="stop-color:#16213e"/>
+      <stop offset="100%" style="stop-color:#0f3460"/>
+    </linearGradient>
+    <linearGradient id="snakeGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4ade80"/>
+      <stop offset="100%" style="stop-color:#22c55e"/>
+    </linearGradient>
+    <linearGradient id="snakeGreenDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22c55e"/>
+      <stop offset="100%" style="stop-color:#16a34a"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Background - NO border radius for Apple -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Grid pattern -->
+  <g opacity="0.1">
+    <line x1="128" y1="0" x2="128" y2="512" stroke="#4ade80" stroke-width="1"/>
+    <line x1="256" y1="0" x2="256" y2="512" stroke="#4ade80" stroke-width="1"/>
+    <line x1="384" y1="0" x2="384" y2="512" stroke="#4ade80" stroke-width="1"/>
+    <line x1="0" y1="128" x2="512" y2="128" stroke="#4ade80" stroke-width="1"/>
+    <line x1="0" y1="256" x2="512" y2="256" stroke="#4ade80" stroke-width="1"/>
+    <line x1="0" y1="384" x2="512" y2="384" stroke="#4ade80" stroke-width="1"/>
+  </g>
+
+  <!-- Snake body segments (curved path) -->
+  <g filter="url(#shadow)">
+    <!-- Tail segments -->
+    <circle cx="120" cy="340" r="28" fill="url(#snakeGreenDark)"/>
+    <circle cx="160" cy="380" r="32" fill="url(#snakeGreen)"/>
+    <circle cx="210" cy="360" r="36" fill="url(#snakeGreenDark)"/>
+    <circle cx="260" cy="320" r="40" fill="url(#snakeGreen)"/>
+    <circle cx="300" cy="260" r="44" fill="url(#snakeGreenDark)"/>
+
+    <!-- Snake head -->
+    <ellipse cx="340" cy="200" rx="72" ry="64" fill="url(#snakeGreen)" filter="url(#glow)"/>
+
+    <!-- Eyes -->
+    <ellipse cx="310" cy="185" rx="20" ry="22" fill="white"/>
+    <ellipse cx="370" cy="185" rx="20" ry="22" fill="white"/>
+
+    <!-- Pupils -->
+    <circle cx="316" cy="188" r="10" fill="#1a1a2e"/>
+    <circle cx="376" cy="188" r="10" fill="#1a1a2e"/>
+
+    <!-- Eye highlights -->
+    <circle cx="320" cy="182" r="4" fill="white"/>
+    <circle cx="380" cy="182" r="4" fill="white"/>
+
+    <!-- Tongue -->
+    <path d="M 390 210 L 420 220 L 440 210 M 420 220 L 440 230" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Food dots -->
+  <circle cx="420" cy="380" r="16" fill="#fbbf24" filter="url(#glow)"/>
+  <circle cx="100" cy="140" r="12" fill="#f472b6"/>
+  <circle cx="440" cy="120" r="10" fill="#60a5fa"/>
+
+  <!-- Sparkle effects -->
+  <g fill="#4ade80" opacity="0.6">
+    <circle cx="80" cy="420" r="6"/>
+    <circle cx="460" cy="280" r="5"/>
+    <circle cx="180" cy="100" r="4"/>
+  </g>
+</svg>
