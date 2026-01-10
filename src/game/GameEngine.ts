@@ -54,8 +54,14 @@ export class GameEngine {
     this.callbacks = callbacks
   }
 
+  private playerName = 'You'
+
   init(): void {
     this.reset()
+  }
+
+  setPlayerName(name: string): void {
+    this.playerName = name || 'You'
   }
 
   reset(): void {
@@ -70,7 +76,7 @@ export class GameEngine {
     this.player = new Snake(
       { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 },
       PLAYER_COLOR,
-      'You',
+      this.playerName,
       INITIAL_LENGTH
     )
     this.player.isPlayer = true

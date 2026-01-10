@@ -9,6 +9,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-maskable.svg'],
+      devOptions: {
+        enabled: true,
+      },
       manifest: {
         name: 'Snake Arena',
         short_name: 'Snake Arena',

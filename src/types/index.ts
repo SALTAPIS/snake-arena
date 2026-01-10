@@ -125,3 +125,11 @@ export interface PlayerSkin {
   colors: SnakeColor
   pattern: SkinPattern
 }
+
+// High score entry (from database)
+export interface HighScoreEntry {
+  id: string
+  player_name: string
+  score: number
+  created_at: string
+}

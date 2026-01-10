@@ -14,7 +14,7 @@ export function GameCanvas() {
   const lastTimeRef = useRef<number>(0)
   const mousePositionRef = useRef<Vector2>({ x: 0, y: 0 })
 
-  const { setStatus, setPlayerScore, setPlayerPosition, setLeaderboard, controlScheme, gameOverSound, backgroundPreset, playerSkin } = useGameStore()
+  const { setStatus, setPlayerScore, setPlayerPosition, setLeaderboard, controlScheme, gameOverSound, backgroundPreset, playerSkin, playerName } = useGameStore()
 
   // Detect touch device
   const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0
@@ -65,6 +65,7 @@ export function GameCanvas() {
       },
     })
 
+    engine.setPlayerName(playerName)
     engine.init()
     engineRef.current = engine
 
@@ -115,7 +116,7 @@ export function GameCanvas() {
       window.removeEventListener('resize', handleResize)
       AudioManager.stopMusic()
     }
-  }, [setStatus, setPlayerScore, setPlayerPosition, setLeaderboard, isTouchDevice])
+  }, [setStatus, setPlayerScore, setPlayerPosition, setLeaderboard, isTouchDevice, playerName])
 
   // Mouse input handler
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
@@ -200,12 +201,13 @@ export function GameCanvas() {
   const restartGame = useCallback(() => {
     const engine = engineRef.current
     if (engine) {
+      engine.setPlayerName(playerName)
       engine.reset()
       AudioManager.startMusic()
       setStatus('playing')
       setPlayerScore(3)
     }
-  }, [setStatus, setPlayerScore])
+  }, [setStatus, setPlayerScore, playerName])
 
   // Pause game
   const pauseGame = useCallback(() => {

@@ -1,4 +1,6 @@
+import { useEffect, useState, useMemo } from 'react'
 import { useGameStore } from '../../store'
+import { addHighScore, getHighScores } from '../../lib/db'
 import './GameOver.css'
 
 interface GameOverProps {
@@ -7,24 +9,58 @@ interface GameOverProps {
 }
 
 export function GameOver({ onRestart, onMenu }: GameOverProps) {
-  const { playerScore, leaderboard } = useGameStore()
+  const { playerScore, playerName, highScores, setHighScores } = useGameStore()
+  const [scoreSaved, setScoreSaved] = useState(false)
+  const [isNewHighScore, setIsNewHighScore] = useState(false)
 
-  // Find player rank
-  const playerRank = leaderboard.findIndex(e => e.isPlayer) + 1
+  // Save score to DB on mount
+  useEffect(() => {
+    if (scoreSaved || !playerName.trim()) return
+
+    const saveScore = async () => {
+      // Check if this is a new high score (top 10)
+      const lowestHighScore = highScores.length >= 10
+        ? highScores[highScores.length - 1]?.score ?? 0
+        : 0
+      const isTop10 = highScores.length < 10 || playerScore > lowestHighScore
+      setIsNewHighScore(isTop10)
+
+      // Save to DB
+      await addHighScore(playerName, playerScore)
+
+      // Reload high scores
+      const newScores = await getHighScores(10)
+      setHighScores(newScores)
+      setScoreSaved(true)
+    }
+
+    saveScore()
+  }, [playerScore, playerName, highScores, setHighScores, scoreSaved])
+
+  // Calculate player rank among high scores
+  const playerRank = useMemo(() => {
+    const allScores = [...highScores.map(h => h.score), playerScore]
+      .sort((a, b) => b - a)
+    return allScores.indexOf(playerScore) + 1
+  }, [highScores, playerScore])
 
   return (
     <div className="game-over">
       <div className="game-over-content">
         <h1 className="game-over-title">Game Over</h1>
 
+        {isNewHighScore && (
+          <div className="new-high-score">New High Score!</div>
+        )}
+
         <div className="final-score">
-          <span className="score-label">Final Length</span>
+          <span className="score-label">Final Score</span>
           <span className="score-value">{playerScore}</span>
         </div>
 
-        {playerRank > 0 && (
+        {playerRank > 0 && playerRank <= 10 && (
           <div className="final-rank">
-            Finished #{playerRank} on leaderboard
+            #{playerRank} on leaderboard
           </div>
         )}
 

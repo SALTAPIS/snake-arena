@@ -49,6 +49,27 @@
   text-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
 }
 
+.new-high-score {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  animation: pulse 1s ease-in-out infinite;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
 .final-score {
   display: flex;
   flex-direction: column;

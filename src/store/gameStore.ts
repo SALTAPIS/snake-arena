@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { GameStatus, LeaderboardEntry, Vector2 } from '../types'
+import type { GameStatus, LeaderboardEntry, Vector2, HighScoreEntry } from '../types'
 import type { GameOverSoundType } from '../audio/AudioManager'
 
 interface GameState {
@@ -8,11 +8,15 @@ interface GameState {
   status: GameStatus
 
   // Player data
+  playerName: string
   playerScore: number
   playerPosition: Vector2
 
-  // Leaderboard
+  // Leaderboard (live game state - AI + player)
   leaderboard: LeaderboardEntry[]
+
+  // High scores (from database - only real players)
+  highScores: HighScoreEntry[]
 
   // Settings
   controlScheme: 'mouse' | 'keyboard'
@@ -25,9 +29,11 @@ interface GameState {
 
   // Actions
   setStatus: (status: GameStatus) => void
+  setPlayerName: (name: string) => void
   setPlayerScore: (score: number) => void
   setPlayerPosition: (position: Vector2) => void
   setLeaderboard: (entries: LeaderboardEntry[]) => void
+  setHighScores: (scores: HighScoreEntry[]) => void
   setControlScheme: (scheme: 'mouse' | 'keyboard') => void
   setMusicVolume: (volume: number) => void
   setSfxVolume: (volume: number) => void
@@ -43,9 +49,11 @@ export const useGameStore = create<GameState>()(
     (set) => ({
       // Initial state
       status: 'menu',
+      playerName: '',
       playerScore: 3,
       playerPosition: { x: 1000, y: 1000 },
       leaderboard: [],
+      highScores: [],
       controlScheme: 'mouse',
       musicVolume: 0.5,
       sfxVolume: 0.7,
@@ -57,11 +65,15 @@ export const useGameStore = create<GameState>()(
       // Actions
       setStatus: (status) => set({ status }),
 
+      setPlayerName: (name) => set({ playerName: name }),
+
       setPlayerScore: (score) => set({ playerScore: score }),
 
       setPlayerPosition: (position) => set({ playerPosition: position }),
 
       setLeaderboard: (entries) => set({ leaderboard: entries }),
+
+      setHighScores: (scores) => set({ highScores: scores }),
 
       setControlScheme: (scheme) => set({ controlScheme: scheme }),
 
@@ -86,8 +98,9 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: 'snake-arena-settings',
-      // Only persist settings, not game state
+      // Persist settings + playerName, NOT game state or highScores (comes from DB)
       partialize: (state) => ({
+        playerName: state.playerName,
         controlScheme: state.controlScheme,
         musicVolume: state.musicVolume,
         sfxVolume: state.sfxVolume,

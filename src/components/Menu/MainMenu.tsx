@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useGameStore } from '../../store'
 import { AudioManager } from '../../audio'
+import { getHighScores } from '../../lib/db'
 import { Preferences } from './Preferences'
 import './MainMenu.css'
 
@@ -9,9 +10,14 @@ interface MainMenuProps {
 }
 
 export function MainMenu({ onPlay }: MainMenuProps) {
-  const { controlScheme, setControlScheme } = useGameStore()
+  const { controlScheme, setControlScheme, playerName, setPlayerName, highScores, setHighScores } = useGameStore()
   const [showPreferences, setShowPreferences] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
+
+  // Load high scores from DB on mount
+  useEffect(() => {
+    getHighScores(10).then(setHighScores)
+  }, [setHighScores])
 
   // Track fullscreen state
   useEffect(() => {
@@ -37,9 +43,18 @@ export function MainMenu({ onPlay }: MainMenuProps) {
 
   // Unlock audio on first interaction (important for iOS)
   const handlePlay = useCallback(() => {
+    if (!playerName.trim()) return
     AudioManager.unlock()
     onPlay()
-  }, [onPlay])
+  }, [onPlay, playerName])
+
+  const handleNameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    // Limit to 20 characters
+    const name = e.target.value.slice(0, 20)
+    setPlayerName(name)
+  }, [setPlayerName])
+
+  const canPlay = playerName.trim().length > 0
 
   return (
     <div className="main-menu">
@@ -53,7 +68,23 @@ export function MainMenu({ onPlay }: MainMenuProps) {
           Eat, grow, survive!
         </p>
 
-        <button className="play-button" onClick={handlePlay}>
+        <div className="name-input-container">
+          <input
+            type="text"
+            className="name-input"
+            placeholder="Enter your name"
+            value={playerName}
+            onChange={handleNameChange}
+            maxLength={20}
+            autoComplete="off"
+          />
+        </div>
+
+        <button
+          className={`play-button ${!canPlay ? 'disabled' : ''}`}
+          onClick={handlePlay}
+          disabled={!canPlay}
+        >
           Play
         </button>
 
@@ -98,6 +129,21 @@ export function MainMenu({ onPlay }: MainMenuProps) {
             Einstellungen
           </button>
         </div>
+
+        {highScores.length > 0 && (
+          <div className="high-scores">
+            <h3>High Scores</h3>
+            <ol className="high-scores-list">
+              {highScores.map((entry, index) => (
+                <li key={entry.id} className="high-score-entry">
+                  <span className="high-score-rank">{index + 1}.</span>
+                  <span className="high-score-name">{entry.player_name}</span>
+                  <span className="high-score-value">{entry.score}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         <div className="instructions">
           <h3>How to Play</h3>
