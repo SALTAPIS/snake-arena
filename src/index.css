@@ -4,6 +4,39 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Responsive font sizes using clamp */
+  --font-xs: clamp(10px, 2vw, 12px);
+  --font-sm: clamp(12px, 2.5vw, 14px);
+  --font-md: clamp(14px, 3vw, 16px);
+  --font-lg: clamp(18px, 4vw, 24px);
+  --font-xl: clamp(28px, 6vw, 48px);
+  --font-2xl: clamp(40px, 10vw, 64px);
+
+  /* Responsive spacing */
+  --space-xs: clamp(4px, 1vw, 8px);
+  --space-sm: clamp(8px, 2vw, 12px);
+  --space-md: clamp(12px, 3vw, 16px);
+  --space-lg: clamp(16px, 4vw, 24px);
+  --space-xl: clamp(24px, 5vw, 48px);
+
+  /* Colors */
+  --color-bg: #1a1a2e;
+  --color-primary: #4ade80;
+  --color-primary-dark: #22c55e;
+  --color-danger: #ff4757;
+  --color-cyan: #00ffff;
+  --color-text: #fff;
+  --color-text-muted: rgba(255, 255, 255, 0.7);
+  --color-text-dim: rgba(255, 255, 255, 0.5);
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --color-glass: rgba(0, 0, 0, 0.4);
+  --color-border: rgba(255, 255, 255, 0.1);
+
+  /* Touch-friendly minimum sizes */
+  --touch-target: 44px;
+}
+
 html, body, #root {
   width: 100%;
   height: 100%;
@@ -12,10 +45,23 @@ html, body, #root {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background: #1a1a2e;
-  color: #fff;
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 canvas {
   display: block;
+}
+
+/* Ensure touch targets are accessible */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  input,
+  select {
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+  }
 }

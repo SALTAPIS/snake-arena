@@ -5,20 +5,24 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: var(--space-md);
 }
 
 .menu-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 48px;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
   background: rgba(0, 0, 0, 0.4);
-  border-radius: 24px;
+  border-radius: clamp(16px, 4vw, 24px);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   max-width: 400px;
-  width: 90%;
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
 }
 
 .game-title {
@@ -30,7 +34,7 @@
 }
 
 .title-snake {
-  font-size: 64px;
+  font-size: var(--font-2xl);
   font-weight: 800;
   background: linear-gradient(135deg, #4ade80, #22c55e);
   -webkit-background-clip: text;
@@ -39,22 +43,23 @@
 }
 
 .title-arena {
-  font-size: 32px;
+  font-size: clamp(18px, 5vw, 32px);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.7);
-  letter-spacing: 8px;
+  letter-spacing: clamp(4px, 1.5vw, 8px);
   text-transform: uppercase;
 }
 
 .game-subtitle {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 16px;
+  font-size: var(--font-md);
   margin: 0;
+  text-align: center;
 }
 
 .play-button {
-  padding: 16px 64px;
-  font-size: 20px;
+  padding: var(--space-md) clamp(32px, 10vw, 64px);
+  font-size: clamp(16px, 4vw, 20px);
   font-weight: 700;
   color: #fff;
   background: linear-gradient(135deg, #4ade80, #22c55e);
@@ -64,6 +69,9 @@
   transition: transform 0.2s, box-shadow 0.2s;
   text-transform: uppercase;
   letter-spacing: 2px;
+  min-height: var(--touch-target);
+  width: 100%;
+  max-width: 280px;
 }
 
 .play-button:hover {
@@ -79,11 +87,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
+  width: 100%;
 }
 
 .controls-label {
-  font-size: 12px;
+  font-size: var(--font-xs);
   text-transform: uppercase;
   letter-spacing: 1px;
   color: rgba(255, 255, 255, 0.5);
@@ -91,12 +100,14 @@
 
 .controls-options {
   display: flex;
-  gap: 8px;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .control-option {
-  padding: 8px 20px;
-  font-size: 14px;
+  padding: var(--space-sm) clamp(12px, 4vw, 20px);
+  font-size: var(--font-sm);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.1);
@@ -104,6 +115,10 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .control-option:hover {
@@ -118,13 +133,15 @@
 
 .menu-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-sm);
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .fullscreen-button {
-  width: 44px;
-  height: 44px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -143,8 +160,8 @@
 }
 
 .preferences-button {
-  padding: 10px 24px;
-  font-size: 14px;
+  padding: var(--space-sm) var(--space-lg);
+  font-size: var(--font-sm);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
   background: transparent;
@@ -152,6 +169,7 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
+  min-height: var(--touch-target);
 }
 
 .preferences-button:hover {
@@ -166,11 +184,11 @@
 }
 
 .instructions h3 {
-  font-size: 14px;
+  font-size: var(--font-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  margin: 0 0 12px 0;
+  margin: 0 0 var(--space-sm) 0;
   color: rgba(255, 255, 255, 0.4);
 }
 
@@ -181,8 +199,8 @@
 }
 
 .instructions li {
-  font-size: 13px;
-  margin: 6px 0;
+  font-size: var(--font-sm);
+  margin: var(--space-xs) 0;
 }
 
 .instructions li::before {
@@ -200,8 +218,8 @@
 
 .decoration-snake {
   position: absolute;
-  width: 200px;
-  height: 200px;
+  width: clamp(100px, 20vw, 200px);
+  height: clamp(100px, 20vw, 200px);
   background: radial-gradient(circle, rgba(74, 222, 128, 0.1) 0%, transparent 70%);
   border-radius: 50%;
   animation: float 6s ease-in-out infinite;
@@ -213,5 +231,41 @@
   }
   50% {
     transform: translate(calc(100vw - 300px), calc(100vh - 300px));
+  }
+}
+
+/* Small mobile adjustments */
+@media (max-width: 360px) {
+  .menu-content {
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  .play-button {
+    padding: var(--space-sm) var(--space-lg);
+  }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 90vw;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  .game-title {
+    width: 100%;
+  }
+
+  .game-subtitle {
+    display: none;
+  }
+
+  .instructions {
+    display: none;
   }
 }

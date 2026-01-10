@@ -7,6 +7,7 @@
   background: rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(10px);
   animation: fadeIn 0.3s ease-out;
+  padding: var(--space-md);
 }
 
 @keyframes fadeIn {
@@ -22,12 +23,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 48px;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
   background: rgba(26, 26, 46, 0.9);
-  border-radius: 24px;
+  border-radius: clamp(16px, 4vw, 24px);
   border: 1px solid rgba(255, 71, 87, 0.3);
   animation: slideUp 0.4s ease-out;
+  max-width: 400px;
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
 }
 
 @keyframes slideUp {
@@ -42,54 +48,63 @@
 }
 
 .game-over-title {
-  font-size: 48px;
+  font-size: var(--font-xl);
   font-weight: 800;
   margin: 0;
   color: #ff4757;
   text-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
+  text-align: center;
 }
 
 .final-score {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .final-score .score-label {
-  font-size: 14px;
+  font-size: var(--font-sm);
   text-transform: uppercase;
   letter-spacing: 2px;
   color: rgba(255, 255, 255, 0.5);
 }
 
 .final-score .score-value {
-  font-size: 64px;
+  font-size: var(--font-2xl);
   font-weight: 700;
   color: #4ade80;
   line-height: 1;
 }
 
 .final-rank {
-  font-size: 16px;
+  font-size: var(--font-md);
   color: rgba(255, 255, 255, 0.7);
+  text-align: center;
 }
 
 .game-over-buttons {
   display: flex;
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
 }
 
 .restart-button,
 .menu-button {
-  padding: 14px 32px;
-  font-size: 16px;
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--font-md);
   font-weight: 600;
   border: none;
   border-radius: 12px;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
+  min-height: var(--touch-target);
+  flex: 1;
+  min-width: 120px;
+  max-width: 180px;
 }
 
 .restart-button {
@@ -114,7 +129,42 @@
 }
 
 .game-over-tip {
-  font-size: 13px;
+  font-size: var(--font-sm);
   color: rgba(255, 255, 255, 0.4);
   font-style: italic;
+  text-align: center;
+}
+
+/* Small mobile adjustments */
+@media (max-width: 360px) {
+  .game-over-content {
+    padding: var(--space-lg);
+    gap: var(--space-md);
+  }
+
+  .restart-button,
+  .menu-button {
+    min-width: 100px;
+    padding: var(--space-sm) var(--space-md);
+  }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-over-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 90vw;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  .game-over-title {
+    width: 100%;
+  }
+
+  .game-over-tip {
+    display: none;
+  }
 }
